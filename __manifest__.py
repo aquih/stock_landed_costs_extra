@@ -13,7 +13,7 @@
     'website': "http://www.aquih.com",
 
     'category': 'Uncategorized',
-    'version': '0.1',
+    'version': '1.0',
 
     'depends': ['stock_landed_costs'],
 
