@@ -15,7 +15,7 @@ class StockLandedCost(models.Model):
     def _compute_allowed_product_ids(self):
         for cost in self:
             product_ids = []
-            for l in cost.picking_ids.move_ids:
+            for l in cost.picking_ids.move_line_ids:
                 product_ids.append(l.product_id.id)
             cost.allowed_product_ids = product_ids
             
@@ -105,8 +105,6 @@ class StockLandedCostIndividual(models.Model):
     def onchange_product_id(self):
         self.name = self.product_id.name or ''
         self.price_unit = self.product_id.standard_price or 0.0
-        accounts_data = self.product_id.product_tmpl_id.get_product_accounts()
-        self.account_id = accounts_data['stock_input']
         
 class AdjustmentLines(models.Model):
     _inherit = 'stock.valuation.adjustment.lines'
