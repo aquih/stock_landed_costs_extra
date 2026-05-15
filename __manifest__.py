@@ -13,7 +13,7 @@
     'version': '2.3',
     'depends': ['stock_landed_costs'],
     'data': [
-        'views/stock_landed_costs_individual_views.xml',
+        'views/stock_landed_costs_views.xml',
         'security/ir.model.access.csv',
     ],
     'license': 'Other OSI approved licence',
