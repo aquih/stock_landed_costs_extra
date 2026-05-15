@@ -10,8 +10,7 @@
     'author': "aquíH",
     'website': "http://www.aquih.com",
     'category': 'Uncategorized',
-    'version': '2.2',
-
+    'version': '2.3',
     'depends': ['stock_landed_costs'],
     'data': [
         'views/stock_landed_costs_individual_views.xml',

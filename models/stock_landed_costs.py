@@ -8,16 +8,9 @@ class StockLandedCost(models.Model):
     _inherit = 'stock.landed.cost'
     
     individual_cost_line_ids = fields.One2many('stock.landed.cost.individual', 'cost_id', 'Gastos individuales', copy=True, states={'done': [('readonly', True)]})
-    allowed_product_ids = fields.Many2many('product.product', compute='_compute_allowed_product_ids')
+
+    # Solo se usa para que el usuario pueda validar información. No se usa calculos.
     total_ajustes = fields.Monetary('Total de ajustes', compute='_compute_total_ajustes', store=True, tracking=True)
-    
-    @api.depends('picking_ids')
-    def _compute_allowed_product_ids(self):
-        for cost in self:
-            product_ids = []
-            for l in cost.picking_ids.move_line_ids:
-                product_ids.append(l.product_id.id)
-            cost.allowed_product_ids = product_ids
             
     @api.depends('valuation_adjustment_lines.additional_landed_cost')
     def _compute_total_ajustes(self):
@@ -97,7 +90,7 @@ class StockLandedCostIndividual(models.Model):
     cost_id = fields.Many2one('stock.landed.cost', 'Costo extra', required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', 'Product', required=True)
     price_unit = fields.Monetary('Costo', required=True)
-    account_id = fields.Many2one('account.account', 'Cuenta', domain=[('deprecated', '=', False)])
+    account_id = fields.Many2one('account.account', 'Cuenta')
     currency_id = fields.Many2one('res.currency', related='cost_id.currency_id')
     product_ids = fields.Many2many('product.product', string='Productos', copy=False)
     
@@ -110,6 +103,8 @@ class AdjustmentLines(models.Model):
     _inherit = 'stock.valuation.adjustment.lines'
 
     additional_indivitual_landed_cost = fields.Monetary('Additional Individual Landed Cost')
+    
+    # Solo se usa para que el usuario pueda validar información. No se usa calculos.
     unit_final_cost = fields.Monetary('Nuevo Valor Unitario', compute='_compute_unit_final_cost', store=True)
     
     @api.depends('final_cost', 'quantity')
