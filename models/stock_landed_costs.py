@@ -7,7 +7,7 @@ import logging
 class StockLandedCost(models.Model):
     _inherit = 'stock.landed.cost'
     
-    individual_cost_line_ids = fields.One2many('stock.landed.cost.individual', 'cost_id', 'Gastos individuales', copy=True, states={'done': [('readonly', True)]})
+    individual_cost_line_ids = fields.One2many('stock.landed.cost.individual', 'cost_id', 'Gastos individuales', copy=True)
 
     # Solo se usa para que el usuario pueda validar información. No se usa calculos.
     total_ajustes = fields.Monetary('Total de ajustes', compute='_compute_total_ajustes', store=True, tracking=True)
