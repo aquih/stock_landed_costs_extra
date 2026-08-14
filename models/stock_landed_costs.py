@@ -8,14 +8,18 @@ class StockLandedCost(models.Model):
     _inherit = 'stock.landed.cost'
     
     individual_cost_line_ids = fields.One2many('stock.landed.cost.individual', 'cost_id', 'Gastos individuales', copy=True)
+    total_ajustes = fields.Monetary('Total de ajustes', compute='_compute_total_ajustes', store=True, tracking=True) # Se usa para información al usuario. No se usa para calculos.
+    allowed_product_ids = fields.Many2many('product.product', compute='_compute_allowed_product_ids') # Se usa para filtrar productos en los costos extras. 
 
-    # Solo se usa para que el usuario pueda validar información. No se usa calculos.
-    total_ajustes = fields.Monetary('Total de ajustes', compute='_compute_total_ajustes', store=True, tracking=True)
-            
     @api.depends('valuation_adjustment_lines.additional_landed_cost')
     def _compute_total_ajustes(self):
         for cost in self:
             cost.total_ajustes = sum(line.additional_landed_cost for line in cost.valuation_adjustment_lines)
+
+    @api.depends('picking_ids')
+    def _compute_allowed_product_ids(self):
+        for cost in self:
+            cost.allowed_product_ids = cost.picking_ids.move_ids.product_id.ids
             
     def compute_landed_cost(self):
         super().compute_landed_cost()
@@ -87,12 +91,12 @@ class StockLandedCostIndividual(models.Model):
     _description = 'Stock Landed Cost Individual'
     
     name = fields.Char('Descripción')
-    cost_id = fields.Many2one('stock.landed.cost', 'Costo extra', required=True, ondelete='cascade')
-    product_id = fields.Many2one('product.product', 'Product', required=True)
+    cost_id = fields.Many2one('stock.landed.cost', 'Costo en destino', required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.product', 'Costo', required=True, help='Este costo será agregado los productos seleccionados.')
     price_unit = fields.Monetary('Costo', required=True)
     account_id = fields.Many2one('account.account', 'Cuenta')
     currency_id = fields.Many2one('res.currency', related='cost_id.currency_id')
-    product_ids = fields.Many2many('product.product', string='Productos', copy=False)
+    product_ids = fields.Many2many('product.product', string='Productos', required=True, help='Asigna a estos productos el costo.')
     
     @api.onchange('product_id')
     def onchange_product_id(self):
